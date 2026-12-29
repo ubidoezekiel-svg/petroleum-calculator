@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petroleum calculator</title>
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#142a2b;--line:#a9bbb9;--oil:#0d6b63;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c1d;--card:#182a2b;--ink:#e6efee;--line:#456061;--oil:#5fd0c2;color-scheme:dark}}
+body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:440px;margin:auto}
+h1{border-bottom:6px solid var(--oil);padding-bottom:8px}
+section{background:var(--card);padding:16px;margin-bottom:16px;border-left:4px solid var(--oil)}
+h2{margin:0 0 8px;font-size:1.1rem}
+label{display:block;margin:10px 0 4px}
+input{box-sizing:border-box;width:100%;padding:10px;font-size:1rem;background:transparent;color:inherit;border:1px solid var(--line)}
+output{display:block;margin-top:12px;font-size:1.4rem;font-weight:700;color:var(--oil)}
+</style>
+</head>
+<body>
+<main>
+<h1>Petroleum calculator</h1>
+
+<section id="hp">
+<h2>Hydrostatic pressure</h2>
+<label>Mud weight (ppg)<input type="number" inputmode="decimal" name="mw"></label>
+<label>True vertical depth (ft)<input type="number" inputmode="decimal" name="tvd"></label>
+<output>Enter values</output>
+</section>
+
+<section id="api">
+<h2>API gravity</h2>
+<label>Oil specific gravity at 60°F<input type="number" inputmode="decimal" name="sg"></label>
+<output>Enter values</output>
+</section>
+
+<section id="ooip">
+<h2>Oil initially in place</h2>
+<label>Area (acres)<input type="number" inputmode="decimal" name="a"></label>
+<label>Net pay thickness (ft)<input type="number" inputmode="decimal" name="h"></label>
+<label>Porosity (fraction, e.g. 0.2)<input type="number" inputmode="decimal" name="phi"></label>
+<label>Water saturation (fraction, e.g. 0.3)<input type="number" inputmode="decimal" name="sw"></label>
+<label>Oil formation volume factor (rb/STB)<input type="number" inputmode="decimal" name="bo"></label>
+<output>Enter values</output>
+</section>
+</main>
+<script>
+const calc = {
+  hp: v => v.mw > 0 && v.tvd > 0 ? [0.052 * v.mw * v.tvd, "psi"] : null,
+  api: v => v.sg > 0 ? [141.5 / v.sg - 131.5, "°API"] : null,
+  ooip: v => v.a > 0 && v.h > 0 && v.phi > 0 && v.phi <= 1 && v.sw >= 0 && v.sw <= 1 && v.bo > 0
+    ? [7758 * v.a * v.h * v.phi * (1 - v.sw) / v.bo, "STB"] : null
+};
+for (const [id, fn] of Object.entries(calc)) {
+  const box = document.getElementById(id);
+  box.addEventListener("input", () => {
+    const v = {};
+    box.querySelectorAll("input").forEach(i => v[i.name] = i.value === "" ? NaN : Number(i.value));
+    const r = fn(v);
+    box.querySelector("output").textContent = r
+      ? r[0].toLocaleString("en", {maximumFractionDigits: 2}) + " " + r[1]
+      : "Enter valid values";
+  });
+}
+</script>
+</body>
+</html>
